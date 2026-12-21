@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<extension type="plugin" group="system" method="upgrade">
+  <name>PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_NAME</name>
+  <author>BlackBrix</author>
+  <authorEmail>BlackBrix@users.noreply.github.com</authorEmail>
+  <creationDate>2026-12-21</creationDate>
+  <copyright>Copyright (C) 2026 BlackBrix</copyright>
+  <license>GPL-3.0-or-later</license>
+  <version>1.0.0</version>
+  <description>PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DESCRIPTION</description>
+  <namespace path="src">BlackBrix\Plugin\System\RssEnclosures</namespace>
+  <files>
+    <folder plugin="blackbrixrssenclosures">services</folder>
+    <folder>src</folder>
+    <folder>language</folder>
+    <filename>LICENSE</filename>
+  </files>
+  <config>
+    <fields name="params" addfieldprefix="BlackBrix\Plugin\System\RssEnclosures\Field">
+      <fieldset name="enclosures" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_TAB_ENCLOSURES">
+        <field name="generate" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_GENERATE" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_GENERATE_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+      </fieldset>
+      <fieldset name="sources" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_TAB_SOURCES">
+        <field name="full" type="list" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FULL" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FULL_DESC" filter="integer" default="0">
+          <option value="0">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FULL_0</option>
+          <option value="1">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FULL_1</option>
+          <option value="2">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FULL_2</option>
+        </field>
+        <field name="intro" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_INTRO" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_INTRO_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="detect_popup" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_POPUP" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_POPUP_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="detect_gallery" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_GALLERY" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_GALLERY_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="detect_modal" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_MODAL" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_MODAL_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="detect_jce" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_JCE" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_JCE_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="detect_html" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_HTML" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DETECT_HTML_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+      </fieldset>
+      <fieldset name="cleanup" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_TAB_CLEANUP">
+        <field name="fix" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FIX" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_FIX_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="remove" type="list" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_REMOVE" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_REMOVE_DESC" filter="integer" default="0">
+          <option value="0">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_REMOVE_0</option>
+          <option value="1">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_REMOVE_1</option>
+          <option value="2">PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_REMOVE_2</option>
+        </field>
+        <field name="clean" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_CLEAN" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_CLEAN_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="0">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+        <field name="keep_tags" type="textarea" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_KEEP_TAGS" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_KEEP_TAGS_DESC" showon="clean:1" rows="4" filter="raw" default="" />
+        <field name="drop_tags" type="textarea" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DROP_TAGS" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DROP_TAGS_DESC" showon="clean:1" rows="4" filter="raw" default="" />
+        <field name="builtin_tags" type="bbrrsstags" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_BUILTIN_TAGS" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_BUILTIN_TAGS_DESC" showon="clean:1" filter="unset" />
+      </fieldset>
+      <fieldset name="advanced" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_TAB_ADVANCED">
+        <field name="roots" type="textarea" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_ROOTS" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_ROOTS_DESC" rows="5" filter="raw" default="images" />
+        <field name="roots_status" type="bbrrssstatus" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_ROOTS_STATUS" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_ROOTS_STATUS_DESC" filter="unset" />
+        <field name="log" type="radio" label="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_LOG" description="PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_LOG_DESC" layout="joomla.form.field.radio.switcher" filter="integer" default="1">
+          <option value="0">JNO</option>
+          <option value="1">JYES</option>
+        </field>
+      </fieldset>
+    </fields>
+  </config>
+</extension>
