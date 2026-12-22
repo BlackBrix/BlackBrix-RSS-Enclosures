@@ -36,20 +36,6 @@ final class ImageTags
         }
         return $out;
     }
-    /** null means an unknown directive or ambiguous syntax: do not infer text images. */
-    public static function scan(string $text): ?array
-    {
-        $remaining=preg_replace(self::PATTERN,'',$text);
-        // Joomla's three standalone module inserts do not open a content scope.
-        // Leave the actual tags in place until the independent reader pass.
-        if ($remaining!==null) {
-            $remaining=preg_replace('~\{(?:loadposition|loadmodule|loadmoduleid)\s+[a-z0-9_., -]{1,256}\}~i','',$remaining);
-        }
-        // Do not guess whether unknown extension directives delimit protected content.
-        if ($remaining===null || strpbrk(html_entity_decode($remaining,ENT_QUOTES|ENT_HTML5,'UTF-8'),'{}')!==false) return null;
-        return self::spans($text);
-    }
-
     // Quotes are part of the token; braces inside parameters are deliberately not accepted.
     private const PATTERN = '~\{image-(popup|gallery)(?=\s|\x{00a0}|&(?:nbsp|#160|#x0*a0);|\})([^{}]{0,4096})\}|\{(modal)(?=\s|\x{00a0}|&(?:nbsp|#160|#x0*a0);|\})([^{}]{0,4096})\}([^{}]{0,4096})\{/modal\s*\}~iu';
 
@@ -59,6 +45,7 @@ final class ImageTags
         $n=preg_match_all(self::PATTERN,$text,$matches,PREG_SET_ORDER|PREG_UNMATCHED_AS_NULL|PREG_OFFSET_CAPTURE);
         if ($n===false || $n>256) return null;
         $out=[];
+        $previous=$decoded=0;
         foreach ($matches as $match) {
             $m=array_column($match,0);
             $kind=$m[1]??'modal'; $kind=strtolower($kind);
@@ -72,7 +59,11 @@ final class ImageTags
             // Legacy Modal accepts URL-form paths as well, subject to the same allowlist.
             $urlInput=str_starts_with($kind,'modal_');
             if (!$urlInput && (str_starts_with($path,'/') || str_contains($path,':'))) continue;
-            $out[]=['kind'=>$kind,'path'=>$path,'urlInput'=>$urlInput,
+            // Scope decisions use decoded offsets, replacements use raw offsets.
+            $at=$match[0][1];
+            $decoded+=strlen(html_entity_decode(substr($text,$previous,$at-$previous),ENT_QUOTES|ENT_HTML5,'UTF-8'));
+            $previous=$at;
+            $out[]=['textOffset'=>$decoded,'kind'=>$kind,'path'=>$path,'urlInput'=>$urlInput,
                     'offset'=>$match[0][1],'length'=>strlen($m[0]),'label'=>$m[5]??'', 'alt'=>$a['alt']??''];
         }
         return $out;

@@ -12,7 +12,7 @@ MANIFEST = 'blackbrixrssenclosures.xml'
 FILES = [MANIFEST, 'services/provider.php', 'src/Extension/RssEnclosures.php', 'src/Field/BbrrssstatusField.php',
          'src/Field/BbrrsstagsField.php',
          'src/Service/Settings.php', 'src/Service/Url.php', 'src/Service/RouteObserver.php',
-         'src/Service/ImagePaths.php', 'src/Service/ImageTags.php', 'src/Service/ImageCandidates.php', 'src/Service/ArticleRepository.php', 'src/Service/Description.php', 'src/Service/RssProcessor.php',
+         'src/Service/ImagePaths.php', 'src/Service/ImageTags.php', 'src/Service/ImageScopes.php', 'src/Service/ImageCandidates.php', 'src/Service/ArticleRepository.php', 'src/Service/Description.php', 'src/Service/RssProcessor.php',
          'src/Service/PlainImage.php', 'src/Service/FeedCleanup.php', 'src/Service/ReaderMarkup.php', 'src/Service/Directives.php']
 for lang in ('de-DE', 'en-GB'):
     for suffix in ('.ini', '.sys.ini'):

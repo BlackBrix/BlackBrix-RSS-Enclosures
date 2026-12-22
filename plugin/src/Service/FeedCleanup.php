@@ -174,6 +174,10 @@ final class FeedCleanup
             $raw=self::nodes(self::parse(str_replace('&','&amp;',$html)),$unused);
             if (count($raw)!==count($nodes)) throw new \UnexpectedValueException();
         }
+        // Count only eligible gallery occurrences and never borrow a placement
+        // or alternative text from an excluded copy of the selected source.
+        $scopes=new ImageScopes($body);
+        $excludedMatch=false;
         $positions=$remove=$unwrap=$blocked=[];
         $changed=false;
         foreach ($nodes as $i=>$node) {
@@ -197,6 +201,10 @@ final class FeedCleanup
                 $out=''; $start=0;
                 foreach ($tags as $tag) {
                     $kind=$tag['kind']; $path=$tag['path'];
+                    if (!$scopes->allows($node,$tag['textOffset'])) {
+                        if ($plain && $this->matches($path,$url,$tag['urlInput'])) $excludedMatch=true;
+                        continue;
+                    }
                     if (in_array($kind,['gallery','modal_gallery'],true)) {
                         if ($insideLink || ($source['kind']??null)!==$kind || $source['path']!==$path) continue;
                         $position=$positions[$kind]??0;
@@ -234,12 +242,17 @@ final class FeedCleanup
             $kind=$jce?'jce':'html';
             $proven=($source['kind']??null)===$kind && $source['path']===$value && $source['original']===$url;
             if (!$proven && !$this->matches($value,$url)) continue;
+            if (!$scopes->allows($node)) {
+                $excludedMatch=true;
+                continue;
+            }
             if ($jce) {
                 $previews=$node->getElementsByTagName('img');
                 if ($previews->length>1) {
                     if ($plain) throw new \UnexpectedValueException();
                     continue;
                 }
+                if ($previews->length && !$scopes->allows($previews->item(0))) throw new \UnexpectedValueException();
                 $plain?->place($node);
                 $unwrap[]=$node;
                 if (!$previews->length) continue;
@@ -268,6 +281,7 @@ final class FeedCleanup
             }
             $remove[]=$node;
         }
+        if ($plain && $excludedMatch && !$plain->placed()) return $html;
         if ($restricted && $plain->placed()) throw new \UnexpectedValueException();
         if (!$plain && !$remove && !$unwrap && !$changed) return $html;
         foreach ($remove as $node) if ($node->parentNode) $node->remove();

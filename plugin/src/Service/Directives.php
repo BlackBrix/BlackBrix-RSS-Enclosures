@@ -26,9 +26,9 @@ final class Directives
         'youtube','youtube-nocookie','vimeo','video','audio','mp3','mp4','gallery','sigplus',
         'loadform','form','iframe','map','googlemaps','plugin'
     ];
-    // Metadata is suppressed only by reader cleanup. It does not guard other images.
+    // Metadata is excluded from image lookup and optional reader output.
     private const METADATA=['opengraph_text','opengraph_pic'];
-    private const TOKEN='~\{(/?)([a-z][a-z0-9._:-]{0,80})((?:[\s=|/][^{}]{0,4096})?)\}~iu';
+    public const TOKEN='~\{(/?)([a-z][a-z0-9._:-]{0,80})((?:[\s=|/][^{}]{0,4096})?)\}~iu';
     private const EXAMPLES=['pre','code','kbd','samp'];
     private const PROTECTED='/(?:access|restrict|protect|private|hidden|secret|permission|auth|loggedin|password|sourcerer)/';
     private array $blocked=[];
@@ -63,6 +63,12 @@ final class Directives
     private static function protectedName(string $name): bool
     {
         return in_array($name,self::BLOCK,true) || preg_match(self::PROTECTED,$name);
+    }
+
+    public static function protectedBlock(string $name): bool
+    {
+        return self::protectedName($name) || in_array($name,self::METADATA,true)
+            || preg_match('/(?:usergroup|members?only|paywall|registered)/',$name);
     }
 
     public static function hasProtectedSyntax(string $text, array $drop=[]): bool
@@ -132,8 +138,7 @@ final class Directives
             if (!$this->blocked && $offset>$start) $node->before($doc->createTextNode(substr($text,$start,$offset-$start)));
             $start=$offset+strlen($whole);
             $single=str_ends_with($params,'/');
-            $protected=self::protectedName($name) || in_array($name,self::METADATA,true)
-                || preg_match('/(?:usergroup|members?only|paywall|registered)/',$name);
+            $protected=self::protectedBlock($name);
             if ($protected || isset($this->drop[$name])) {
                 if ($close) {
                     if ($params!=='' || end($this->blocked)!==$name) throw new \UnexpectedValueException();
@@ -176,14 +181,14 @@ final class Directives
                 $open=[];
             }
         }
-        $used=[];
+        $used=$split=[];
         foreach ($pairs as $i=>$j) {
             [$from,$name,,$params]=$this->markers[$i];
             $to=$this->markers[$j][0];
             if ($name==='pdf-link') {
                 $this->link($from,$to,$params);
             } elseif (in_array($name,['slide','slider'],true) && str_starts_with($params,'=')) {
-                self::heading($from,trim(substr($params,1)));
+                self::heading($from,trim(substr($params,1)),$split);
             }
             $from->remove();
             $to->remove();
@@ -194,10 +199,13 @@ final class Directives
             if ($known) $mark->remove();
             else $mark->replaceWith($mark->ownerDocument->createTextNode($whole));
         }
+        foreach ($split as $paragraph) {
+            if (!$paragraph->childElementCount && trim($paragraph->textContent)==='') $paragraph->remove();
+        }
     }
 
     /** Split an editor paragraph instead of nesting a heading inside it. */
-    private static function heading($mark,string $title): void
+    private static function heading($mark,string $title,array &$split): void
     {
         if ($title==='') return;
         $parent=$mark->parentNode;
@@ -208,7 +216,12 @@ final class Directives
         if ($flow && $parent->localName==='p') {
             $before=$mark->ownerDocument->createElement('p');
             while ($parent->firstChild!==$mark) $before->appendChild($parent->firstChild);
-            if ($before->childElementCount || trim($before->textContent)!=='') $parent->before($before);
+            // A seemingly empty prefix can still hold an outer pair's marker.
+            // Keep it connected until all pairs have been processed.
+            if ($before->firstChild) {
+                $parent->before($before);
+                $split[]=$before;
+            }
             $parent->before($heading);
         } else {
             $mark->before($heading);

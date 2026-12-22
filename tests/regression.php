@@ -63,19 +63,17 @@ check(Description::fixIntro($bad,$pre,$origin.'/cms/images/other.jpg',$base,$ori
 $report=static function($code){};
 check(count(array_filter(settings()->textSources))===6,'new sources default enabled');
 check(!settings(['detect_modal'=>0])->textSources['modal_image'] && !settings(['detect_modal'=>0])->textSources['modal_gallery'],'legacy switch controls both sources');
-check(ImageTags::scan("{image-popup width='160' image=\"images/Frühling &amp; Sommer.jpg\"}")[0]['path']==='images/Frühling & Sommer.jpg','popup parameter order and entities');
-check(ImageTags::scan('{image-popup image=&quot;images/sample.jpg&quot;}')[0]['path']==='images/sample.jpg','encoded delimiters');
-check(ImageTags::scan('{image-popup&nbsp;image="images/a&quot;b.jpg"}')[0]['path']==='images/a"b.jpg','encoded quote within filename');
-check(ImageTags::scan('{image-popup image="images/sample.jpg" image="images/sample.png"}')===[],'duplicate tag parameters rejected');
-check(ImageTags::scan('{image-popup image="images/sample.jpg" nonsense="1"}')===[],'unknown new tag parameter rejected');
-check(ImageTags::scan('{image-gallery path="images"}')===[],'gallery requires group');
-check(ImageTags::scan('{image-gallery path="images" group="g" output="bad"}')===[],'invalid gallery output rejected');
-check(ImageTags::scan('{modal image="images/sample.jpg" width="90"}label{/modal}')[0]['kind']==='modal_image','legacy modal image with plain text body');
-check(ImageTags::scan('{modal gallery="images" thumbnails="random"}{/modal}')[0]['kind']==='modal_gallery','legacy modal gallery');
-check(ImageTags::scan('{modal image="images/sample.jpg" gallery="images"}{/modal}')===[],'ambiguous legacy tag rejected');
-check(ImageTags::scan('{access group="x"}{image-popup image="images/sample.jpg"}{/access}')===null,'unknown restriction directive fails closed');
-check(ImageTags::scan('&#123;access&#125;')===null,'encoded unknown directive fails closed');
-check(ImageTags::scan('{image-popup image="https://example.org/cms/images/sample.jpg"}')===[],'new tags require literal relative paths');
+check(ImageTags::spans("{image-popup width='160' image=\"images/Frühling &amp; Sommer.jpg\"}")[0]['path']==='images/Frühling & Sommer.jpg','popup parameter order and entities');
+check(ImageTags::spans('{image-popup image=&quot;images/sample.jpg&quot;}')[0]['path']==='images/sample.jpg','encoded delimiters');
+check(ImageTags::spans('{image-popup&nbsp;image="images/a&quot;b.jpg"}')[0]['path']==='images/a"b.jpg','encoded quote within filename');
+check(ImageTags::spans('{image-popup image="images/sample.jpg" image="images/sample.png"}')===[],'duplicate tag parameters rejected');
+check(ImageTags::spans('{image-popup image="images/sample.jpg" nonsense="1"}')===[],'unknown new tag parameter rejected');
+check(ImageTags::spans('{image-gallery path="images"}')===[],'gallery requires group');
+check(ImageTags::spans('{image-gallery path="images" group="g" output="bad"}')===[],'invalid gallery output rejected');
+check(ImageTags::spans('{modal image="images/sample.jpg" width="90"}label{/modal}')[0]['kind']==='modal_image','legacy modal image with plain text body');
+check(ImageTags::spans('{modal gallery="images" thumbnails="random"}{/modal}')[0]['kind']==='modal_gallery','legacy modal gallery');
+check(ImageTags::spans('{modal image="images/sample.jpg" gallery="images"}{/modal}')===[],'ambiguous legacy tag rejected');
+check(ImageTags::spans('{image-popup image="https://example.org/cms/images/sample.jpg"}')===[],'new tags require literal relative paths');
 $gallery=$root.'/cms/images/gallery';mkdir($gallery);mkdir($gallery.'/nested');mkdir($gallery.'/_resized');
 file_put_contents($gallery.'/Foto_1.jpg','invalid');
 copy(__DIR__.'/fixtures/sample.jpg',$gallery.'/Foto_10.jpg');copy(__DIR__.'/fixtures/sample.png',$gallery.'/Foto_2.png');
@@ -240,5 +238,6 @@ else {
  require __DIR__.'/cleanup.php';
  require __DIR__.'/plain.php';
  require __DIR__."/directives.php";
+ require __DIR__."/scopes.php";
 }
 echo "$n checks passed.\n";

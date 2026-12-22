@@ -1,6 +1,6 @@
 # BlackBrix RSS Enclosures
 
-Version: 1.0.0
+Version: 1.0.1
 
 ## Overview
 
@@ -14,6 +14,7 @@ A standalone Joomla system plugin that adds image enclosures to native RSS 2.0 f
 - Uses actual local file size and image MIME type (JPEG, PNG, GIF, WebP).
 - Three Full Article Image modes and optional Intro Image detection.
 - Fixed-priority detection of Image-Popup, Image-Gallery, legacy Modal images and galleries, JCE popup originals and normal HTML images.
+- Images before or after unrelated Joomla tags remain eligible. The search skips unknown paired blocks, metadata and protected content, then resumes.
 - Deterministic non-recursive gallery selection; each source group can be disabled.
 - Targeted correction of duplicated installation prefixes in automatically inserted Intro Images and removal of proven empty-source Intro Images whose approved file is missing.
 - Leave the enclosure image alone, remove matching markup or show the verified original once as a plain HTML image.
@@ -31,13 +32,11 @@ Use the standard Joomla public directory layout with local static image director
 
 ## Tested Environments
 
-Version 1.0.0 passed 548 standalone checks on PHP 8.5.14 CLI with libxml 2.9.14, HTML5 DOM and Fileinfo. Local Joomla 5.4.12 and 6.2.2 installations used the PHP 8.5.14 built-in server, MariaDB 11.8.9, synthetic articles and disabled backward compatibility plugins. Tests covered a fresh installation, direct upgrade from 1.0.0-rc3, removal, 108 existing RSS combinations and 24 cleanup scenarios per Joomla version. Additional local tests included BlackBrix PDF Viewer 1.0.0, BlackBrix Content Sliders 1.0.3 and BlackBrix Forms 0.1.0-alpha4. Category and Featured feeds were requested over HTTP as a guest with SEF on (with and without IDs) and off.
-
-Separate manual tests of the preceding 1.0.0-rc3 build covered Joomla 5.4.12 on PHP 8.4.29 and Joomla 6.2.2 on PHP 8.5.14 with Backward Compatibility 6 disabled. All internal checks of the stable package used PHP 8.5.14. Verify custom routing, caching, access rules, public paths and reader behavior on a test copy before deployment.
+Version 1.0.1 passed 954 standalone checks on PHP 8.5.14 CLI with libxml 2.9.14, HTML5 DOM and Fileinfo. The local Joomla 5.4.12 and 6.2.2 tests used PHP 8.5.14, MariaDB 11.8.9 and disabled backward compatibility plugins. They covered upgrades from 1.0.0, removal, fresh installation and guest requests for Category and Featured feeds. The 108 baseline combinations on each installation covered SEF off, SEF with and without IDs, image priorities and all description modes. Additional tests exercise mixed directives, galleries, metadata, PDF links and hidden or restricted content.
 
 ## Installation
 
-Test on a copy of your site and make a backup before installation. Install `plg_system_blackbrixrssenclosures-1.0.0.zip` using Joomla's extension installer. Enable **BlackBrix RSS Enclosures** in the Plugins manager. Configure the public image directories, save, and clear caches. Disable other image-enclosure generation or description-cleanup rules for testing; keep unrelated rules as needed. Place the plugin after Joomla SEF and any relevant RSS output modifiers. Late modifiers can still alter the result. Inspect the RSS source, not only the feed reader.
+Test on a copy of your site and make a backup before installation. Install `plg_system_blackbrixrssenclosures-1.0.1.zip` using Joomla's extension installer. Enable **BlackBrix RSS Enclosures** in the Plugins manager. Configure the public image directories, save, and clear caches. Disable other image-enclosure generation or description-cleanup rules for testing; keep unrelated rules as needed. Place the plugin after Joomla SEF and any relevant RSS output modifiers. Late modifiers can still alter the result. Inspect the RSS source, not only the feed reader.
 
 ## Configuration
 
@@ -51,7 +50,7 @@ Under **Description Cleanup**, choose **Insert as a plain HTML image** to displa
 
 ## Updating
 
-Back up your site and record the plugin settings. Install the 1.0.0 plugin ZIP directly over 1.0.0-rc3. Existing settings are preserved. If you previously added `bbform` to a custom list, you may remove that entry. Reader cleanup handles standalone Forms markers by default when enabled. Clear caches and inspect the RSS after upgrading. Confirm that all approved directories contain only public files, including PDFs. See [Configuration](docs/CONFIGURATION.md).
+Back up your site and record the plugin settings. Install the 1.0.1 plugin ZIP directly over 1.0.0. All settings are retained. No edits to existing articles are needed. Clear caches and inspect the RSS as a guest. Check an article that combines an image and a PDF link. Verify the enclosure URL and the intended image placement in its description. See [Configuration](docs/CONFIGURATION.md).
 
 ## Uninstallation
 

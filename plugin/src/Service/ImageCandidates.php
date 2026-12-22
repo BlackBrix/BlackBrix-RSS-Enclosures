@@ -5,7 +5,7 @@ defined('_JEXEC') or die;
 
 final class ImageCandidates
 {
-    public const BLOCK=['head','script','style','textarea','pre','code','template','select','title','svg','math','noscript','iframe','xmp','object','embed','details','dialog'];
+    public const BLOCK=['head','script','style','textarea','pre','code','kbd','samp','template','select','title','svg','math','noscript','iframe','xmp','object','embed','details','dialog'];
     private const LIMIT=256;
 
     /** Parse only a bounded HTML fragment. No serialization or evaluation of article content. */
@@ -27,6 +27,7 @@ final class ImageCandidates
             $body=$doc->getElementsByTagName('body')->item(0);
             $rawBody=$rawDoc->getElementsByTagName('body')->item(0);
             if (!$body || !$rawBody) return null;
+            $scopes=new ImageScopes($body);
             $out=[]; $nodes=0;
             // Iterative traversal avoids recursion on hostile deep markup.
             $stack=[[$body,$rawBody,false]];
@@ -37,16 +38,21 @@ final class ImageCandidates
                     // A second parse must not conceal encoded control delimiters.
                     $rawText=$rawNode->nodeValue??'';
                     if (strpbrk($node->nodeValue??'','{}')!==false && strpbrk(html_entity_decode($rawText,ENT_QUOTES|ENT_HTML5,'UTF-8'),'{}')===false) return null;
-                    $tags=ImageTags::scan($rawText);
+                    $tags=ImageTags::spans($rawText);
                     if ($tags===null) return null;
-                    if (!$insideLink) array_push($out,...$tags);
+                    if (!$insideLink && $tags) {
+                        if (html_entity_decode($rawText,ENT_QUOTES|ENT_HTML5,'UTF-8')!==$node->nodeValue) return null;
+                        foreach ($tags as $tag) {
+                            if ($scopes->allows($node,$tag['textOffset'])) $out[]=$tag;
+                        }
+                    }
                 } elseif ($node->nodeType===XML_ELEMENT_NODE) {
                     $name=strtolower($node->localName);
                     if (in_array($name,self::BLOCK,true) || self::hidden($node)) continue;
                     if ($name==='a') {
                         $insideLink=true;
-                        if (preg_match('/(?:^|\s)jcepopup(?:\s|$)/i',self::attr($node,'class')) && $node->hasAttribute('href')) $out[]=['kind'=>'jce','path'=>self::attr($node,'href'),'urlInput'=>true];
-                    } elseif ($name==='img' && $node->hasAttribute('src')) {
+                        if ($scopes->allows($node) && ReaderMarkup::popup($node) && $node->hasAttribute('href')) $out[]=['kind'=>'jce','path'=>self::attr($node,'href'),'urlInput'=>true];
+                    } elseif ($name==='img' && $scopes->allows($node) && $node->hasAttribute('src')) {
                         $out[]=['kind'=>'html','path'=>self::attr($node,'src'),'urlInput'=>true];
                     }
                     for ($child=$node->lastChild,$rawChild=$rawNode->lastChild;$child || $rawChild;$child=$child->previousSibling,$rawChild=$rawChild->previousSibling) {

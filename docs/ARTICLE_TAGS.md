@@ -1,6 +1,6 @@
 # Article tags and image sources
 
-Version: 1.0.0
+Version: 1.0.1
 
 ## Supported sources
 
@@ -36,13 +36,29 @@ The first valid original image in case-insensitive natural alphabetical order (w
 
 ## Published text and access restrictions
 
-The source must be present in both Joomla's captured feed description and the final RSS description. No `introtext` or `fulltext` is fetched from the database for this purpose; Joomla decides what text to publish, including Readmore and `show_intro` handling. Explicitly hidden HTML, code samples, comments, raw-text and certain non-content elements are excluded. Unknown or unbalanced brace directives cause text selection to be skipped for the whole item; this is intentional protection against unrecognised access-control or executable tags. Arbitrary third-party access rules and CSS visibility cannot be inferred. Existing guest/current Joomla ACL checks still apply to all enrichment.
+The source must be present in both Joomla's captured feed description and the final RSS description. No `introtext` or `fulltext` is fetched from the database for this purpose; Joomla decides what text to publish, including Readmore and `show_intro` handling. Explicitly hidden HTML, code samples, comments, raw-text and certain non-content elements are excluded. Arbitrary third-party access rules and CSS visibility cannot be inferred. Existing guest/current Joomla ACL checks still apply to all enrichment.
 
 HTML and JCE URLs are matched to the same original source before and after rendering; exact known core URL rewriting can be recognised, but ambiguous candidates are skipped. This does not rewrite ordinary HTML URLs. For JCE, the original `href` takes precedence over the contained `img` when valid; if unavailable or disabled, the normal HTML image source may be considered separately. No remote URL fetches or arbitrary query-based image endpoints are supported.
 
+## Joomla tag boundaries
+
+The plugin checks both descriptions in document order, independently of reader cleanup. The Joomla image fields retain their existing priority. Text candidates inside excluded regions are skipped before path and file checks. An unrelated marker before or after a candidate does not invalidate it.
+
+| Article fragment | Eligible source |
+|---|---|
+| `{modal image="images/a.jpg"}{/modal} {pdf-link images/a.pdf}PDF{/pdf-link}` | The Modal image. |
+| `{widget} {image-popup image="images/b.jpg"} {bbform contact}` | The popup. Neither standalone marker encloses it. |
+| `{unknown}<img src="images/a.jpg">{/unknown}<img src="images/b.jpg">` | Only the second image. |
+| `{slider=News}<img src="images/a.jpg">{/slider}` | The image in the visible slider. |
+| `{opengraph_pic}{image-popup image="images/a.jpg"}{/opengraph_pic}` | None. OpenGraph metadata is excluded. |
+
+Boundaries can span multiple HTML elements. Names are matched case-insensitively. A nested visible wrapper cannot reopen a protected or unknown block. Overlapping excluded ranges are combined. Visible wrappers include slide, slider, tab and accordion content and PDF link labels. Unknown opening markers without matching closing markers are treated as standalone. A recognized protected or metadata block without a closing marker suppresses subsequent candidates through the end of the fragment. Earlier sources remain eligible. Explicitly self-closing markers open no range.
+
+Use complete markers within individual text nodes. Split, malformed or unsupported syntax cannot reliably express access restrictions. The optional reader lists only affect presentation. Keeping an unknown tag’s content in a description does not authorize an enclosure from that block.
+
 ## Description handling
 
-The plugin determines the enclosure before either description pass runs. The selected source kind, path and occurrence stay internal. Simple standalone Joomla module inserts such as `{loadposition news}` do not disqualify an otherwise valid image. Unrecognized brace directives still prevent text selection.
+The plugin determines the enclosure before either description pass runs. The selected source kind, path and occurrence stay internal. The same boundaries apply to the location of an image replacement. An excluded gallery does not count towards the occurrence number of an eligible gallery with the same path.
 
 The description setting can leave markup unchanged, remove verified matches or replace them with one plain image. A plain text label inside a supported legacy pair stays. Only the exact gallery tag that supplied the enclosure is affected, even when a second tag uses the same folder. A matching JCE original replaces its preview and popup link in HTML mode. The general reader cleanup can independently remove other recognized tags. It keeps ordinary images, including any remaining JCE previews. Neither pass runs content plugins or edits article records. The Intro Image repair remains separate. See [Configuration](CONFIGURATION.md) for limits and examples.
 

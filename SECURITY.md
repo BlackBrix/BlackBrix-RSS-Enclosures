@@ -2,14 +2,14 @@
 
 ## Supported Versions
 
-Version 1.0.0 is the first stable release for Joomla 5.4.x and 6.2.x.
+Version 1.0.1 is the current maintenance release for Joomla 5.4.x and 6.2.x.
 
 ## Security Measures
 
 - Passive, request-local observation of Joomla article route builds. No reverse parsing or extraction of article IDs from public SEF path segments. Missing or conflicting mappings and duplicate item links are skipped.
 - The current identity and guest viewing access levels must both allow the article and its category ancestry. Published state, publication window and active language filter are checked. Only the image fields and basic identity metadata of matched articles are queried; full text is never loaded.
 - Article-text candidates must be present in both the captured Joomla feed description and the final RSS description. Exact known core URL transformations may be matched to the original source; ambiguous matches are skipped. The automatic Intro Image paragraph is excluded from HTML-source detection. The exact outer Featured element is handled only in the Featured view when it is present in both descriptions. Only one layer is considered. No database article text is loaded.
-- The HTML parser ignores code, comments, raw-text and explicitly hidden elements. Unknown or unbalanced brace directives suppress text-based image selection for that item. No execution of content plugins or PHP.
+- The HTML parser ignores code, comments, raw-text and explicitly hidden elements. Images inside unknown matching pairs, metadata and recognized protected blocks are excluded at both render stages. An unclosed protected block excludes the remainder. An unpaired unknown marker does not establish an access boundary. Enforce all third-party restrictions before generating the feed. No execution of content plugins or PHP.
 - Explicit public-directory allowlist, normalized paths, rejection of disallowed roots, symlinks, hidden paths, encoded traversal and known system/thumbnail directories.
 - Header, extension, size, dimension and optional Fileinfo validation; no HTTP requests or dynamic endpoints.
 - RSS DOM processing without DTDs or external entities. No PHP execution from content. Exceptions leave the original response intact where possible.

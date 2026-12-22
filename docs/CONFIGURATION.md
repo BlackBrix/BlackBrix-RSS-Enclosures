@@ -1,6 +1,6 @@
 # Configuration
 
-Version: 1.0.0
+Version: 1.0.1
 
 | Tab | Setting | Default | Behavior |
 |---|---|---|---|
@@ -75,6 +75,8 @@ Limits include 128 levels, 50,000 nodes, 1,024 reader directives and 2 MiB per c
 
 An existing RSS enclosure always wins. Then Joomla image fields: mode 0 = Intro only; mode 1 = Intro then Full Article Image; mode 2 = Full Article Image then Intro. After those fields, text candidates are tried in this fixed order: Image-Popup, Image-Gallery, legacy Modal single image, legacy Modal gallery, JCE popup original, normal HTML image. Within a source type, the first suitable image in final description order wins. Disabled, invalid, missing, unreadable or disallowed candidates are skipped. No site-wide fallback image is used. Description handling is independent of selection. An explicitly disabled Intro Image is not reclassified as an ordinary HTML candidate merely because Joomla includes it in the RSS description.
 
+See [Joomla tag boundaries](ARTICLE_TAGS.md#joomla-tag-boundaries) for image selection inside and around extension tags. The two optional reader lists do not change source priority or enable images inside unknown pairs.
+
 ## Path conventions
 
 For standard Joomla installations, `images` is the default. Example configuration:
@@ -88,7 +90,7 @@ The latter permits a sibling of the Joomla directory only if the physical direct
 
 A standard static URL-to-filesystem mapping is assumed. Split public/private Joomla layouts, URL aliases and unrelated filesystem mount mappings are not inferred. No HTTP request is made to confirm availability. The status field only validates the saved local directories.
 
-Limits: 100 configured roots, 2,048-byte image paths, 80 MiB per image, 60 megapixels, 1,000 mapped items and 16 MiB RSS XML. HTML fragments are limited to 2 MiB, 50,000 traversed nodes and 256 candidates per scan. Tag parameter blocks are limited to 4,096 bytes. Gallery scans are limited to 10,000 directory entries per gallery and 50,000 across one request; over-limit galleries are skipped rather than partially sorted. Fileinfo, when installed, must agree with the image header and file extension. This is not a full pixel-decode integrity check.
+Limits: 100 configured roots, 2,048-byte image paths, 80 MiB per image, 60 megapixels, 1,000 mapped items and 16 MiB RSS XML. HTML fragments are limited to 2 MiB, 50,000 traversed nodes, 1,024 directive markers and 256 eligible candidates per scan. Tag parameter blocks are limited to 4,096 bytes. Gallery scans are limited to 10,000 directory entries per gallery and 50,000 across one request; over-limit galleries are skipped rather than partially sorted. Fileinfo, when installed, must agree with the image header and file extension. This is not a full pixel-decode integrity check.
 
 ## Known Joomla URL defect
 

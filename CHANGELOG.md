@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Continue image selection around unrelated Joomla directives, including PDF links before or after a legacy Modal image.
+- Skip images within unknown paired tags, metadata and protected content across HTML nodes. Keep looking outside those ranges and preserve the existing source priorities.
+- Exclude protected duplicates from gallery occurrence counting, image placement and alternative text lookup.
+- Keep reader cleanup active when a slider starts inside another pair in the same paragraph.
+
 ## [1.0.0] - 2026-12-21
 
 ### First stable release

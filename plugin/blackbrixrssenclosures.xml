@@ -3,10 +3,10 @@
   <name>PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_NAME</name>
   <author>BlackBrix</author>
   <authorEmail>BlackBrix@users.noreply.github.com</authorEmail>
-  <creationDate>2026-12-21</creationDate>
+  <creationDate>2026-12-22</creationDate>
   <copyright>Copyright (C) 2026 BlackBrix</copyright>
   <license>GPL-3.0-or-later</license>
-  <version>1.0.0</version>
+  <version>1.0.1</version>
   <description>PLG_SYSTEM_BLACKBRIXRSSENCLOSURES_DESCRIPTION</description>
   <namespace path="src">BlackBrix\Plugin\System\RssEnclosures</namespace>
   <files>
